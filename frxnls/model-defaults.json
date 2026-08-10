@@ -10,6 +10,7 @@
   "rex-code-reviewer.correctness": "sonnet",
   "rex-code-reviewer.data-integrity": "sonnet",
   "fx-lane-researcher": "sonnet",
+  "fx-engage-auditor": "sonnet",
   "fx-risk-researcher": "opus",
   "fx-screen-scout": "haiku"
 }

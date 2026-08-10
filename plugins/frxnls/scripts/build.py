@@ -28,7 +28,7 @@ OUTPUT_SKILLS = PLUGIN_ROOT / "skills"
 OUTPUT_TEMPLATES = PLUGIN_ROOT / "templates"
 
 SUPPORT_DIRS = ("assets", "references", "scripts")
-EXPECTED_SKILLS = 22
+EXPECTED_SKILLS = 26
 FORBIDDEN_GENERATED_TEXT = (
     "${CLAUDE_PLUGIN_ROOT}",
     "$ARGUMENTS",
@@ -66,6 +66,12 @@ TRIAGE_SCHEDULE_RE = re.compile(
 MARKET_MODELS_RE = re.compile(
     r"\*\*Resolve models before spawning\*\*.*?"
     r"where the script's default git-root detection has nothing to find\.\n",
+    re.DOTALL,
+)
+
+ENGAGE_MODELS_RE = re.compile(
+    r"\*\*Resolve the auditor model before spawning\*\*.*?"
+    r"detection has nothing to find\.\n",
     re.DOTALL,
 )
 
@@ -192,6 +198,12 @@ digest and never make GitHub-first triage fail.
         "**Codex dispatch.** Spawn `$fx-lane-researcher` with the built-in "
         "`default` role for the seven general lanes and `$fx-risk-researcher` "
         "with `default` for risk. Let Codex select models from the current "
+        "session policy.\n",
+        text,
+    )
+    text = ENGAGE_MODELS_RE.sub(
+        "**Codex dispatch.** Spawn `$fx-engage-auditor` subagents with the "
+        "built-in `default` role; let Codex select models from the current "
         "session policy.\n",
         text,
     )

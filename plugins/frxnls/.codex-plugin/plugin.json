@@ -1,7 +1,7 @@
 {
   "name": "frxnls",
-  "version": "0.21.0",
-  "description": "Frictionless workflows for venture discovery and the plan-to-PR software delivery loop.",
+  "version": "0.22.0",
+  "description": "Frictionless workflows for venture discovery, consulting engagement assessment, and the plan-to-PR software delivery loop.",
   "author": {
     "name": "Miguel Zakharia",
     "url": "https://github.com/FrictionlessTech"

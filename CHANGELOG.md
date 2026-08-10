@@ -8,7 +8,59 @@ between minor versions.
 
 ## [Unreleased]
 
+## [0.22.0] — 2026-08-10
+
 ### Added
+- **Consulting engagement loop** — three explicit-invocation-only skills
+  (`disable-model-invocation: true`; they never auto-trigger) plus one agent for
+  taking on consulting work in someone else's codebase: answering *"do I want
+  this project, what will it take, what should I charge?"*, then re-running
+  monthly as a client-visible progress report.
+  - **`fx-engage-recon`** (step 1, once): first contact — interviews
+    `engagement/brief.md` into existence, orients read-only (stack + exact
+    versions, how it actually runs vs the README's claims, shape, candid first
+    impressions, the probe list the audit should chase), and — only behind an
+    explicit approval gate — seeds `AGENTS.md` + `CONCEPTS.md` into the client
+    repo so `fx-plan`/`plan-implementer`/`fx-repo-research` work there. Never
+    executes client code without asking.
+  - **`fx-engage-audit`** (step 2, repeatable): fans out eight independent
+    lanes — architecture, test health, code quality, security (delegated to
+    the existing `fx-security-audit`, not reimplemented), dependencies &
+    licenses (incl. copyleft-in-proprietary-code), delivery & ops, history &
+    hotspots (churn × complexity, bus factor), docs & onboarding. Scores are
+    anchored to `[COUNTED]` figures (a score whose counts didn't change may
+    not change); lanes are blind to each other, to the gap register, and to
+    prior runs; findings reconcile into a **stable-ID gap register**
+    (`open|fixed|accepted|regressed|new`, IDs never renumbered). Run 1 emits
+    an Engagement Readiness Report (banded friction multiplier,
+    what-this-audit-cannot-see); runs 2+ emit delta Health Reports with
+    git-history attribution (our work vs the client team) and a
+    non-comparability guard. `--engagement` colors every lane's probes,
+    `--quick` refreshes fast-moving lanes mid-month, `--client` adds a
+    client-safe render of the same ledger.
+  - **`fx-engage-estimate`** (step 3, re-runnable per scope): interviews a
+    per-prospect `rates.md` (every question carries a suggested default,
+    sourced from the most recent other prospect's card), builds a work
+    breakdown in **AI-assisted dev-days** split AI-leveraged vs human-bound
+    with every line citing gap IDs or tagged `[ASSUMED]`, derives scenarios
+    from the real dependency graph (solo+AI baseline with the
+    client-dependency tax; +N devs only where a parallel track exists),
+    calibrates against ledger actuals, and frames T&M + fixed pricing with
+    void-if assumptions, a value sanity-check, and a suggested range. Decision
+    inputs only — bid and price stay with the user.
+  - **`fx-engage-auditor`** agent (sonnet, keyed in `model-defaults.json`;
+    override at `$ENGAGEMENT_HOME/.frxnls/model-tiers.json`): runs one lane,
+    read-only against the client tree, writes exactly one lane file.
+  - Engagement home mirrors the venture loop: `$FX_ENGAGEMENT_HOME` →
+    `~/.frxnls/engagement-home` → first-run setup; artifacts under
+    `<slug>/engagement/` beside a read-only `<slug>/code/`; append-only
+    `_ledger.md` whose estimate-vs-actual deltas calibrate future estimates
+    and, over time, graduate into walk-away criteria. Four new templates
+    (`engagement-brief.md`, `engagement-rates.md`, `engagement-gap-register.md`,
+    `engagement-ledger-entry.md`). Codex build regenerated (26 generated
+    skills); README documents the loop, the skill interactions, and the
+    recommended order/cadence.
+
 - **Codex plugin distribution** at `plugins/frxnls/`, with a native
   `.codex-plugin/plugin.json` and repo marketplace entry under
   `.agents/plugins/marketplace.json`. All 14 canonical skills are adapted for

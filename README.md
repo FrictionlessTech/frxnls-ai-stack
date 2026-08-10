@@ -31,7 +31,10 @@ frxnls/                           # canonical Claude plugin
 │   ├── fx-expo-worktree-dev/SKILL.md # /frxnls:fx-expo-worktree-dev — give the current worktree its own Expo sim+server
 │   ├── fx-teardown/SKILL.md          # /frxnls:fx-teardown — retire a task's worktree/branch (+ sim) post-merge
 │   ├── fx-compound/                  # /frxnls:fx-compound — capture a solved problem → docs/solutions/ (+ CONCEPTS.md)
-│   └── fx-security-audit/SKILL.md    # /frxnls:fx-security-audit — whole-system CSO audit
+│   ├── fx-security-audit/SKILL.md    # /frxnls:fx-security-audit — whole-system CSO audit
+│   ├── fx-engage-recon/SKILL.md      # /frxnls:fx-engage-recon — first contact with a client codebase (explicit-invoke only)
+│   ├── fx-engage-audit/              # /frxnls:fx-engage-audit — 8-lane codebase audit → gap register + report (SKILL.md + references/)
+│   └── fx-engage-estimate/SKILL.md   # /frxnls:fx-engage-estimate — gap register + rate card → effort scenarios + price range
 ├── agents/
 │   ├── rex-code-reviewer.md        # frxnls:rex-code-reviewer — PR review agent
 │   ├── plan-implementer.md         # frxnls:plan-implementer — executes a plan/issue → PR
@@ -40,8 +43,11 @@ frxnls/                           # canonical Claude plugin
 │   ├── fx-learnings-research.md    # frxnls:fx-learnings-research — read-only docs/solutions + history scout
 │   ├── fx-lane-researcher.md       # frxnls:fx-lane-researcher — one market-research lane (sonnet)
 │   ├── fx-risk-researcher.md       # frxnls:fx-risk-researcher — regulatory/platform/legal risk lane (opus)
-│   └── fx-screen-scout.md          # frxnls:fx-screen-scout — cheap first-pass idea screen (haiku)
-├── templates/                     # venture-loop scaffolds: brief.md, constraints.md, ledger-entry.md
+│   ├── fx-screen-scout.md          # frxnls:fx-screen-scout — cheap first-pass idea screen (haiku)
+│   └── fx-engage-auditor.md        # frxnls:fx-engage-auditor — one codebase-audit lane (sonnet)
+├── templates/                     # venture-loop scaffolds (brief.md, constraints.md, ledger-entry.md)
+│                                  # + engagement-loop scaffolds (engagement-brief.md, engagement-rates.md,
+│                                  #   engagement-gap-register.md, engagement-ledger-entry.md)
 ├── model-defaults.json            # canonical agent → model map
 └── scripts/                       # resolve-model.py + its tests
 ```
@@ -58,6 +64,9 @@ Codex's built-in `explorer`, `worker`, or `default` subagents.
 | Skill | `fx-idea-scout`        | `/frxnls:fx-idea-scout`       | **Step 1 of the venture loop**: generate candidates (open mode) or frame the one you brought (targeted mode), then *cheaply* screen them — accounts-needed math, demand evidence graded on a 0–5 ladder (inferred → verbalized → worked-around → budgeted → sought → switched), a named channel with viability checks, adoption friction, why-now, constraint fit. Fans out `fx-screen-scout` per candidate. Ends at a shortlist plus a `brief.md` whose **kill criteria you sign off on before any research runs**. Screens, never researches deeply |
 | Skill | `fx-market-research`   | `/frxnls:fx-market-research`  | **Step 2**: fan out eight independent lanes concurrently — competitors, demand (problem *and* purchase evidence), bottom-up sizing, economics, risk, distribution, build/maintenance, adoption & switching — into a sourced dossier under `<venture>/research/`. Every number is tagged `[CITED]`/`[DERIVED]`/`[ASSUMED]`, each lane must report disconfirming evidence, and inter-lane conflicts are surfaced rather than smoothed. Gathers evidence, **never decides** |
 | Skill | `fx-go-nogo`           | `/frxnls:fx-go-nogo`          | **Step 3**: reads the full lane files and renders **GO / CONDITIONAL GO / PIVOT / NO-GO** — pre-committed kill criteria checked first, then a 10-dimension weighted scorecard where every score cites its lane. Demand, distribution, and blocking risk are **gates, not averages**. Always names what would change the answer and the single cheapest next experiment *with a pre-declared pass threshold*. Writes `decision.md`, appends the ledger, and on a Go emits a portable `handoff.md` |
+| Skill | `fx-engage-recon`      | `/frxnls:fx-engage-recon`     | **Step 1 of the engagement loop** (explicit invocation only): first contact with a client/prospect codebase — stack + exact versions, how it *actually* runs vs what the README claims, shape of the code, candid first impressions, and the probe list the audit should chase. Interviews the engagement brief into existence. Optionally (behind an explicit approval gate) seeds `AGENTS.md` + `CONCEPTS.md` into the client repo so every downstream skill works there. Orients, **never audits** |
+| Skill | `fx-engage-audit`      | `/frxnls:fx-engage-audit`     | **Step 2** (explicit invocation only, repeatable monthly): fan out eight independent audit lanes — architecture, test health, code quality, security (delegated to `fx-security-audit`), deps & licenses, delivery & ops, history & hotspots (churn × complexity, bus factor), docs & onboarding. Every score anchored to `[COUNTED]` figures, lanes blind to each other *and to prior runs*, findings reconciled into a **stable-ID gap register**. Run 1 = Engagement Readiness Report (friction multiplier, what-this-audit-cannot-see); runs 2+ = delta Health Report with git-history attribution (our work vs client team) and a non-comparability guard. `--quick` for mid-month refreshes, `--client` for a client-safe render. Gathers evidence, **never estimates** |
+| Skill | `fx-engage-estimate`   | `/frxnls:fx-engage-estimate`  | **Step 3** (explicit invocation only, re-runnable per scope): gap register + interviewed per-prospect rate card (suggested defaults carried forward from the last prospect) → work breakdown in **AI-assisted dev-days** (AI-leveraged vs human-bound split), scenarios from the real dependency graph (solo+AI baseline; +N devs only where a parallel track exists), wall-clock with the client-dependency tax, T&M + fixed framings with void-if assumptions, value sanity-check, suggested range. Calibrates against ledger actuals. Produces **decision inputs** — bid and price stay yours |
 | Skill | `fx-triage`            | `/frxnls:fx-triage`           | The **front of the delivery pipeline**: scan work sources (GitHub issues/PRs/CI via `gh`; Sentry/Linear/etc. when those MCP connectors are present), rank what's actionable (P0–P3), cross-reference `docs/solutions/`, and surface a triage digest. Discovers and ranks — **never implements**; hands green-lit items to `fx-ship` / `fx-debug`. Runs interactively or **headless on a schedule** (cloud routine / local cron); `gh`-first so it degrades gracefully when MCP connectors are absent |
 | Skill | `fx-qa-web`            | `/frxnls:fx-qa-web`           | Test a running web app in a real browser, then fix and verify bugs (Playwright MCP) |
 | Skill | `fx-qa-mobile-ios`     | `/frxnls:fx-qa-mobile-ios`    | QA an iOS app on the Simulator — drives it via [serve-sim](https://github.com/EvanBacon/serve-sim) (AX tree + tap/gesture/type, device logs), finds bugs with screenshot evidence, fixes at the RN source, re-verifies |
@@ -77,6 +86,7 @@ Codex's built-in `explorer`, `worker`, or `default` subagents.
 | Agent | `fx-lane-researcher` | `frxnls:fx-lane-researcher` | Runs **one** market-research lane for `fx-market-research` (competitors, demand, sizing, economics, distribution, build/maintain). Blind to the other lanes by design, tags every figure `[CITED]`/`[DERIVED]`/`[ASSUMED]`, writes `UNKNOWN — <what would resolve it>` rather than inventing a number, and closes with a confidence rating. Never renders a verdict |
 | Agent | `fx-risk-researcher` | `frxnls:fx-risk-researcher` | The regulatory / compliance / platform-terms / legal lane — close-reads ToS and licensing for the one clause that disqualifies the business. On `opus` **by design**, same reasoning as `rex-code-reviewer.security`: a cheaper model skimming past that sentence invalidates every other lane's work |
 | Agent | `fx-screen-scout` | `frxnls:fx-screen-scout` | The cheap first-pass screen behind `fx-idea-scout` — accounts-needed math, public demand evidence, channel sniff test, one candidate per agent. Deliberately shallow and on `haiku`; killing ideas here is the point |
+| Agent | `fx-engage-auditor` | `frxnls:fx-engage-auditor` | Runs **one** codebase-audit lane for `fx-engage-audit`. Read-only against the client tree (never installs, builds, or executes their code), blind to the other lanes / the gap register / prior runs, tags every claim `[COUNTED]`/`[CITED]`/`[DERIVED]`/`[ASSUMED]`, closes with a counts-anchored 0–10 score, proposed gaps, a strengths quota, and unknowns. Never estimates or renders bid advice |
 
 > **Optional — Supabase advisor lints for `plan-implementer-backend`.** The agent
 > is portable and assumes no Supabase by default. To have it also run Supabase
@@ -151,6 +161,96 @@ rediscover what this loop already paid to find.
 /frxnls:fx-market-research <slug>                       # → <slug>/research/*.md
 /frxnls:fx-go-nogo <slug>                               # → <slug>/decision.md (+ handoff.md on a Go)
 ```
+
+## Consulting engagement loop
+
+Three skills for taking on (and then reporting on) consulting work in **someone else's
+codebase** — answering "do I want this project, what will it really take, and what should
+I charge?", then turning the same machinery into a monthly client-visible progress report.
+All three are **explicit-invocation only** (`disable-model-invocation`) — they never
+auto-trigger off conversation.
+
+```
+fx-engage-recon ─▶ fx-engage-audit ──▶ fx-engage-estimate ─▶ you decide: bid / price / walk
+orient, brief,     8 lanes, blind,      scenarios (solo+AI,          │
+gated AGENTS.md/   counts-anchored      +N devs), wall-clock,        ▼ (signed)
+CONCEPTS.md seed   → gap register       T&M + fixed range     delivery pipeline takes over
+     (once)        → readiness report   → proposal skeleton   (fx-plan → fx-ship → …)
+                        │    ▲                  ▲
+                        ▼    │ monthly re-run   │ "can we do it for less?" → --scope re-run
+                   Health Report (delta,        │ against the same gap register
+                   attribution: ours vs         └── reads rates.md + ledger actuals
+                   client team)                     (estimates calibrate over time)
+```
+
+**Order of use.** `fx-engage-recon` runs **once** at first contact: it interviews
+`brief.md` into existence, orients (read-only), and — only with your explicit approval —
+seeds `AGENTS.md`/`CONCEPTS.md` into the client repo, which is what makes `fx-plan`,
+`plan-implementer`, and `fx-repo-research` work properly there once the engagement starts.
+`fx-engage-audit` requires the brief (it refuses to run generic) and is **repeatable**:
+run 1 produces the Engagement Readiness Report; monthly re-runs produce delta Health
+Reports; `--quick` refreshes just the fast-moving lanes mid-month. `fx-engage-estimate`
+requires at least one audit run and is **re-runnable per scope** — each negotiation round
+gets its own dated file. The skills communicate only through the files below; none of
+them ever reaches around the chain.
+
+**Standalone by design.** Like the venture loop, this never writes into your working
+directory or the client's repo (the one gated exception above). Everything lives under one
+engagement root, resolved as `$FX_ENGAGEMENT_HOME` → the path in
+`~/.frxnls/engagement-home` → a one-time question on first run (default `~/engagements`):
+
+```
+$ENGAGEMENT_HOME/
+  _ledger.md              # every prospect ever scanned, append-only: estimated vs quoted
+                          # vs actuals — the calibration data and, over time, the kill list
+  <slug>/
+    code/                 # THEIR source — read-only territory for every skill
+    engagement/           # ALL artifacts, one tidy folder
+      brief.md            # the ask, constraints, decision inputs (walk-away criteria: earned, optional)
+      rates.md            # interviewed per-prospect rate card (defaults carried from the last prospect)
+      recon.md            # orientation + the probe list the audit chases
+      gap-register.md     # LIVING doc: stable IDs (ARCH-01…), status open|fixed|accepted|regressed|new
+      runs/<date>/        # per audit run: lanes/*.md, scorecard.md, report.md (+ report-client.md)
+      estimates/          # dated estimate files, one per scope/negotiation round
+```
+
+`gap-register.md` is the spine: audit runs update statuses on **stable, never-renumbered
+IDs**, estimates cite those IDs as line items, and monthly reports diff statuses for
+attribution (ours vs client team, from git history). `code/` and `engagement/` are clean
+siblings — a dead prospect's clone can be deleted to reclaim disk while the record
+survives.
+
+What keeps the numbers honest:
+
+- **Scores are counts, not vibes.** Every lane score must be justified by `[COUNTED]`
+  figures with the command shown; a score whose counts didn't change between runs may not
+  change. Unexplained movement is reported as measurement noise, not progress.
+- **Lanes are blind** — to each other, to the gap register, and to prior runs. The delta
+  is computed once, by the orchestrator, where an unexplained shift can be called what it
+  is. A non-comparability guard refuses trend lines when the codebase changed shape.
+- **Estimates trace or confess.** Every line cites gap IDs or carries `[ASSUMED]`; the
+  `[ASSUMED]` count scales the fixed-price risk buffer. Scenarios come from the dependency
+  graph ("+1 dev buys ~15%, not 50%"), wall-clock carries the client-dependency tax, and
+  the ledger's estimate-vs-actual history calibrates the next estimate.
+- **Evidence and judgment stay separated.** The audit never names effort or price (one
+  leaked "about three weeks" anchors the whole negotiation); the estimate never scans
+  code (evidence gaps go back through the audit); bid and price decisions are yours.
+
+```
+# do I want this project, and what should I charge? — runs outside any repo of yours
+/frxnls:fx-engage-recon acme                               # once: orient + brief (+ gated seeding)
+/frxnls:fx-engage-audit acme --engagement "mobile app consuming this backend"
+                                                           # → runs/<date>/report.md + gap-register.md
+/frxnls:fx-engage-estimate acme                            # → estimates/<date>-full-scope.md
+/frxnls:fx-engage-estimate acme --scope "phase-1: API-01,AUTH-01"        # negotiation round 2
+
+# after signing — monthly, client-visible progress
+/frxnls:fx-engage-audit acme --client                      # → report.md + report-client.md (delta)
+```
+
+At completion, record actuals in the ledger entry — that's what makes estimate #4 better
+than estimate #1, and it's where recurring blow-up patterns graduate into the brief's
+walk-away criteria for the next prospect.
 
 ## Delivery pipeline
 
@@ -364,6 +464,7 @@ only the keys you want to change; anything you omit falls through to the repo de
 | `fx-lane-researcher` | sonnet |
 | `fx-risk-researcher` | opus |
 | `fx-screen-scout` | haiku |
+| `fx-engage-auditor` | sonnet |
 
 **The venture loop's "install site" is `$VENTURE_HOME`.** `fx-idea-scout` and
 `fx-market-research` run outside any git repo, where the resolver's default git-root
@@ -373,6 +474,15 @@ Retier there (e.g. bumping `fx-screen-scout` to `sonnet` if the screen grades th
 at ladder level 2+) rather than editing the plugin. `fx-go-nogo` is intentionally unkeyed — it
 runs on the session model, since the judgment step is the one place where cheaping out is
 false economy.
+
+**The engagement loop's install site is `$ENGAGEMENT_HOME`** — same mechanics:
+`fx-engage-audit` resolves `fx-engage-auditor` with `--repo-root "$ENGAGEMENT_HOME"`, so
+the override file is `$ENGAGEMENT_HOME/.frxnls/model-tiers.json` (bump the auditor to
+`opus` for a high-stakes bid). The three `fx-engage-*` skills are intentionally unkeyed —
+they run on the session model. Recommended: an opus-class session for `fx-engage-audit`'s
+reconciliation/report step and for all of `fx-engage-estimate` (gap reconciliation,
+scenario modeling, and pricing are judgment steps, same false-economy argument as
+`fx-go-nogo`); `fx-engage-recon` is fine on anything sonnet-class or better.
 
 Two worked examples: [`examples/model-tiers.high-stakes.json`](examples/model-tiers.high-stakes.json)
 (a production repo — backend implementer and security review both stay/move to `opus`)
